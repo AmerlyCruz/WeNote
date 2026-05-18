@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import IconButton from './IconButton.jsx';
 
-const profileItems = ['Perfil', 'Favoritos', 'Estadísticas', 'Configuración'];
+const profileStats = [
+  { label: 'Inversión en nosotros', value: '$12,450', icon: '❤️' },
+  { label: 'Experiencias compartidas', value: '38', icon: '✈' },
+  { label: 'Tiempo elegido juntos', value: '126 h', icon: '🎬' },
+  { label: 'Lugares descubiertos', value: '17', icon: '🍜' },
+  { label: 'Favoritos', value: '24', icon: '⭐', path: '/favoritos' },
+  { label: 'Logros', value: '9', icon: '🏆', path: '/logros' },
+  { label: 'Objetivos', value: '6', icon: '📈' },
+  { label: 'Timeline', value: '12', icon: '💌', path: '/timeline' },
+];
 
 export default function Header({ theme, onThemeToggle, onMenuClick }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -52,21 +61,55 @@ export default function Header({ theme, onThemeToggle, onMenuClick }) {
             </IconButton>
 
             <div
-              className={`absolute right-0 top-14 w-52 origin-top-right rounded-3xl border border-blush-200/80 bg-white/90 p-2 shadow-soft backdrop-blur-2xl transition duration-200 dark:border-white/10 dark:bg-[#2d2136]/95 ${
+              className={`absolute right-0 top-14 w-[min(88vw,390px)] origin-top-right rounded-[28px] border border-blush-200/80 bg-white/92 p-4 shadow-soft backdrop-blur-2xl transition duration-200 dark:border-white/10 dark:bg-[#2d2136]/95 ${
                 isProfileOpen
                   ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
                   : 'pointer-events-none -translate-y-2 scale-95 opacity-0'
               }`}
             >
-              {profileItems.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className="block w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-plum/78 transition hover:bg-blush-100 hover:text-blush-500 dark:text-white/72 dark:hover:bg-white/10 dark:hover:text-blush-200"
-                >
-                  {item}
-                </button>
-              ))}
+              <div className="mb-4 rounded-3xl bg-blush-50/85 p-4 dark:bg-white/10">
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blush-400">
+                  Nuestro resumen
+                </p>
+                <h2 className="mt-1 text-2xl font-semibold text-ink dark:text-white">
+                  Perfil compartido
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {profileStats.map((item) => {
+                  const content = (
+                    <>
+                      <span className="text-lg" aria-hidden="true">{item.icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-ink dark:text-white">
+                          {item.label}
+                        </span>
+                        <span className="text-xs font-semibold text-blush-500 dark:text-blush-200">
+                          {item.value}
+                        </span>
+                      </span>
+                    </>
+                  );
+
+                  const className = 'flex items-center gap-3 rounded-2xl bg-white/75 px-3 py-3 text-left shadow-card transition hover:-translate-y-0.5 hover:bg-blush-50 dark:bg-white/8 dark:hover:bg-white/12';
+
+                  return item.path ? (
+                    <Link
+                      key={item.label}
+                      to={item.path}
+                      onClick={() => setIsProfileOpen(false)}
+                      className={className}
+                    >
+                      {content}
+                    </Link>
+                  ) : (
+                    <button key={item.label} type="button" className={className}>
+                      {content}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

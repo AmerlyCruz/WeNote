@@ -4,8 +4,12 @@ import Header from './components/Header.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import HomePage from './pages/HomePage.jsx';
 import CategoryPage from './pages/CategoryPage.jsx';
+import FavoritesPage from './pages/FavoritesPage.jsx';
+import TimelinePage from './pages/TimelinePage.jsx';
 import { categories } from './data/categories.js';
+import { mockEntriesByPath } from './data/mockEntries.js';
 import { navigationItems } from './data/navigation.js';
+import { isSupabaseConfigured } from './services/supabase/client.js';
 import {
   addEntry,
   deleteEntry,
@@ -17,7 +21,7 @@ import {
 export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('wenote-theme') || 'light');
-  const [entriesByPath, setEntriesByPath] = useState({});
+  const [entriesByPath, setEntriesByPath] = useState(() => mockEntriesByPath);
   const [entryStatusByPath, setEntryStatusByPath] = useState({});
 
   useEffect(() => {
@@ -44,6 +48,11 @@ export default function App() {
   };
 
   const loadEntries = async (path) => {
+    if (!isSupabaseConfigured) {
+      setEntryStatus(path, { loading: false, error: '', success: 'Modo demo activo: usando datos temporales.' });
+      return;
+    }
+
     setEntryStatus(path, { loading: true, error: '', success: '' });
 
     try {
@@ -56,6 +65,22 @@ export default function App() {
   };
 
   const createEntry = async (path, entryData) => {
+    if (!isSupabaseConfigured) {
+      const newEntry = {
+        ...entryData,
+        id: crypto.randomUUID(),
+        favorite: false,
+        createdAt: new Date().toISOString().slice(0, 10),
+      };
+
+      setEntriesByPath((current) => ({
+        ...current,
+        [path]: [newEntry, ...(current[path] || [])],
+      }));
+      setEntryStatus(path, { loading: false, error: '', success: 'Guardado ✓' });
+      return;
+    }
+
     setEntryStatus(path, { loading: true, error: '', success: '' });
 
     try {
@@ -71,6 +96,17 @@ export default function App() {
   };
 
   const editEntry = async (path, entryId, entryData) => {
+    if (!isSupabaseConfigured) {
+      setEntriesByPath((current) => ({
+        ...current,
+        [path]: (current[path] || []).map((entry) =>
+          entry.id === entryId ? { ...entry, ...entryData } : entry,
+        ),
+      }));
+      setEntryStatus(path, { loading: false, error: '', success: 'Guardado ✓' });
+      return;
+    }
+
     setEntryStatus(path, { loading: true, error: '', success: '' });
 
     try {
@@ -88,6 +124,15 @@ export default function App() {
   };
 
   const removeEntry = async (path, entryId) => {
+    if (!isSupabaseConfigured) {
+      setEntriesByPath((current) => ({
+        ...current,
+        [path]: (current[path] || []).filter((entry) => entry.id !== entryId),
+      }));
+      setEntryStatus(path, { loading: false, error: '', success: 'Eliminado ✓' });
+      return;
+    }
+
     setEntryStatus(path, { loading: true, error: '', success: '' });
 
     try {
@@ -105,6 +150,17 @@ export default function App() {
   const toggleFavorite = async (path, entryId) => {
     const currentEntry = (entriesByPath[path] || []).find((entry) => entry.id === entryId);
     if (!currentEntry) return;
+
+    if (!isSupabaseConfigured) {
+      setEntriesByPath((current) => ({
+        ...current,
+        [path]: (current[path] || []).map((entry) =>
+          entry.id === entryId ? { ...entry, favorite: !entry.favorite } : entry,
+        ),
+      }));
+      setEntryStatus(path, { loading: false, error: '', success: 'Favorito actualizado ✓' });
+      return;
+    }
 
     setEntryStatus(path, { loading: true, error: '', success: '' });
 
@@ -141,6 +197,8 @@ export default function App() {
       <main className="mx-auto flex w-full max-w-[1500px] flex-col px-5 pb-10 pt-28 sm:px-8 lg:px-12">
         <Routes>
           <Route path="/" element={<HomePage categories={categories} />} />
+          <Route path="/favoritos" element={<FavoritesPage entriesByPath={entriesByPath} />} />
+          <Route path="/timeline" element={<TimelinePage />} />
           {categories.map((category) => (
             <Route
               key={category.id}

@@ -47,7 +47,7 @@ export default function EntryBoard({ title, config, entries, status, onCreate, o
           type="button"
           onClick={openCreateModal}
           disabled={status.loading}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-blush-400 px-5 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-blush-500"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-blush-400 px-5 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-blush-500 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span aria-hidden="true">+</span>
           {config.actionLabel}
@@ -90,16 +90,17 @@ export default function EntryBoard({ title, config, entries, status, onCreate, o
           transition={{ duration: 0.35, ease: 'easeOut' }}
           className="rounded-[26px] border border-dashed border-blush-300/80 bg-white/55 p-8 text-center shadow-card dark:border-blush-300/20 dark:bg-white/[0.045]"
         >
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-blush-50 text-blush-400 shadow-card dark:bg-white/10">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          <div className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-[24px] bg-blush-50 text-blush-400 shadow-card dark:bg-white/10">
+            <svg width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
+              <path d="M23 37s-15-8.7-15-21c0-6 7.3-9.4 12-5.5l3 2.5 3-2.5C30.7 6.6 38 10 38 16c0 12.3-15 21-15 21Z" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M16 24h14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
             </svg>
           </div>
           <h3 className="text-xl font-semibold text-ink dark:text-white">
-            Aún no hay entradas
+            Aún no hay recuerdos aquí
           </h3>
           <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-plum/70 dark:text-white/60">
-            Crea la primera tarjeta para empezar a llenar este rincón. Por ahora se guarda solo en memoria local de la sesión.
+            Crea la primera tarjeta para empezar a llenar este rincón. Si Supabase no está configurado, la app funciona en modo demo temporal.
           </p>
         </motion.div>
       )}
