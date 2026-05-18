@@ -1,3 +1,5 @@
+create extension if not exists pgcrypto;
+
 create table if not exists public.categories (
   id text primary key,
   name text not null,
@@ -41,3 +43,19 @@ create index if not exists entries_category_subcategory_idx
 
 create index if not exists entries_created_at_idx
   on public.entries (created_at desc);
+
+create index if not exists entries_favorite_idx
+  on public.entries (favorite);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.categories to anon, authenticated;
+grant select, insert, update, delete on public.entries to anon, authenticated;
+grant select, insert, update, delete on public.favorites to anon, authenticated;
+grant select, insert, update, delete on public.profile_stats to anon, authenticated;
+
+alter table public.categories disable row level security;
+alter table public.entries disable row level security;
+alter table public.favorites disable row level security;
+alter table public.profile_stats disable row level security;
+
+notify pgrst, 'reload schema';

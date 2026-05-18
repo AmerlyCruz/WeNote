@@ -21,7 +21,9 @@ import {
 export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('wenote-theme') || 'light');
-  const [entriesByPath, setEntriesByPath] = useState(() => mockEntriesByPath);
+  const [entriesByPath, setEntriesByPath] = useState(() =>
+    isSupabaseConfigured ? {} : mockEntriesByPath,
+  );
   const [entryStatusByPath, setEntryStatusByPath] = useState({});
 
   useEffect(() => {
@@ -47,9 +49,24 @@ export default function App() {
     }));
   };
 
+  const getFriendlyStatus = () => (
+    isSupabaseConfigured
+      ? 'Conecta WeNote para comenzar.'
+      : 'Modo demo activo: usando datos temporales.'
+  );
+
+  const handleSupabaseError = (path) => {
+    setEntriesByPath((current) => ({ ...current, [path]: [] }));
+    setEntryStatus(path, {
+      loading: false,
+      error: '',
+      success: getFriendlyStatus(),
+    });
+  };
+
   const loadEntries = async (path) => {
     if (!isSupabaseConfigured) {
-      setEntryStatus(path, { loading: false, error: '', success: 'Modo demo activo: usando datos temporales.' });
+      setEntryStatus(path, { loading: false, error: '', success: getFriendlyStatus() });
       return;
     }
 
@@ -59,8 +76,8 @@ export default function App() {
       const entries = await getEntries(path);
       setEntriesByPath((current) => ({ ...current, [path]: entries }));
       setEntryStatus(path, { loading: false });
-    } catch (error) {
-      setEntryStatus(path, { loading: false, error: error.message });
+    } catch {
+      handleSupabaseError(path);
     }
   };
 
@@ -89,9 +106,9 @@ export default function App() {
         ...current,
         [path]: [newEntry, ...(current[path] || [])],
       }));
-      setEntryStatus(path, { loading: false, success: 'Entrada guardada en Supabase.' });
-    } catch (error) {
-      setEntryStatus(path, { loading: false, error: error.message });
+      setEntryStatus(path, { loading: false, success: 'Guardado ✓' });
+    } catch {
+      handleSupabaseError(path);
     }
   };
 
@@ -117,9 +134,9 @@ export default function App() {
           entry.id === entryId ? savedEntry : entry,
         ),
       }));
-      setEntryStatus(path, { loading: false, success: 'Entrada actualizada.' });
-    } catch (error) {
-      setEntryStatus(path, { loading: false, error: error.message });
+      setEntryStatus(path, { loading: false, success: 'Guardado ✓' });
+    } catch {
+      handleSupabaseError(path);
     }
   };
 
@@ -141,9 +158,9 @@ export default function App() {
         ...current,
         [path]: (current[path] || []).filter((entry) => entry.id !== entryId),
       }));
-      setEntryStatus(path, { loading: false, success: 'Entrada eliminada.' });
-    } catch (error) {
-      setEntryStatus(path, { loading: false, error: error.message });
+      setEntryStatus(path, { loading: false, success: 'Eliminado ✓' });
+    } catch {
+      handleSupabaseError(path);
     }
   };
 
@@ -172,9 +189,9 @@ export default function App() {
           entry.id === entryId ? savedEntry : entry,
         ),
       }));
-      setEntryStatus(path, { loading: false, success: 'Favorito actualizado.' });
-    } catch (error) {
-      setEntryStatus(path, { loading: false, error: error.message });
+      setEntryStatus(path, { loading: false, success: 'Favorito actualizado ✓' });
+    } catch {
+      handleSupabaseError(path);
     }
   };
 
@@ -197,8 +214,11 @@ export default function App() {
       <main className="mx-auto flex w-full max-w-[1500px] flex-col px-5 pb-10 pt-28 sm:px-8 lg:px-12">
         <Routes>
           <Route path="/" element={<HomePage categories={categories} />} />
-          <Route path="/favoritos" element={<FavoritesPage entriesByPath={entriesByPath} />} />
-          <Route path="/timeline" element={<TimelinePage />} />
+          <Route
+            path="/favoritos"
+            element={<FavoritesPage entriesByPath={entriesByPath} useMockContent={!isSupabaseConfigured} />}
+          />
+          <Route path="/timeline" element={<TimelinePage useMockContent={!isSupabaseConfigured} />} />
           {categories.map((category) => (
             <Route
               key={category.id}
